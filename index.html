@@ -1,0 +1,194 @@
+<html lang="it"><head>
+<meta charset="UTF-8">
+<title>Compiti Orizzontali</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #edf1f5;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.app {
+    background: white;
+    width: 90%;
+    max-width: 900px;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.input-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    font-size: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #0066ff;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0051cc;
+}
+
+/* CONTENITORE ORIZZONTALE */
+.tasks {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+/* CARD COMPITO */
+.task {
+    background: #f7f9fc;
+    border-radius: 12px;
+    padding: 15px;
+    width: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.task.done {
+    opacity: 0.6;
+    text-decoration: line-through;
+}
+
+.task span {
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+}
+
+.actions button {
+    background: transparent;
+    color: #333;
+    font-size: 16px;
+}
+
+.actions button.delete {
+    color: #e53935;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <h1>📌 I miei compiti</h1>
+
+    <div class="input-box">
+        <input id="taskInput" placeholder="Scrivi un compito...">
+        <button onclick="addTask()">Aggiungi</button>
+    </div>
+
+    <div class="tasks" id="taskContainer"><div class="task"><span>Epica: saper esporre i miti pp. 49-51 e pp. 53-55 + es. p. 51 "Ogni storia è un'emozione" scritto sul quaderno, p. 52 tutti, p. 55 "Ogni storia è un'emozione" scritto sul quaderno, p. 56 tutti. Esercizi di scrittura 1) Immagina di essere Orfeo o Euridice e scrivi in prima persona la storia, le emozioni, i sentimenti, le paure che hanno vissuto. Nel descrivere le emozioni dei personaggi in prima persona puoi aggiungere aspetti non presenti nel testo originale, ma aderenti alla storia. 2) Immagina di essere Eracle e scrivi in prima persona la storia, le emozioni, i sentimenti, le paure che ha vissuto compiendo la sua impresa. Nel descrivere le sue emozioni in prima persona puoi aggiungere aspetti non presenti nel testo originale, ma aderenti alla storia. Ripasso di tutti i miti greci (da pag. 36 in poi) + studiare pp. 33-34-35. Interrogazioni. Scegli una canzone che trasforma il tuo stato d'animo e in un breve testo (5 righe) spiega il perché</span><div class="actions"><button>✔</button><button class="delete">🗑</button></div></div><div class="task"><span>Completare tavola 3: l'albero geometrico. Consegnare tav0-1-2-3</span><div class="actions"><button>✔</button><button class="delete">🗑</button></div></div><div class="task"><span>Quaderno: finire di colorare tutti i disegni e fare lo schema del glossario a pg 40 con carta lucida colorato e con le scritte adiacenti Disegno: portare la tav3 impostata con la griglia 1.5x1.5 cm disegnare un vaso minoico con il polpo Storia dell'arte: ripassare bene fino a pg 40</span><div class="actions"><button>✔</button><button class="delete">🗑</button></div></div></div>
+</div>
+
+<script>
+const input = document.getElementById("taskInput");
+const container = document.getElementById("taskContainer");
+
+let tasks = [];
+
+function loadTasks() {
+    const data = localStorage.getItem("horizontal_tasks");
+    if (data) tasks = JSON.parse(data);
+}
+
+function saveTasks() {
+    localStorage.setItem("horizontal_tasks", JSON.stringify(tasks));
+}
+
+function render() {
+    container.innerHTML = "";
+    tasks.forEach((task, i) => {
+        const card = document.createElement("div");
+        card.className = "task" + (task.done ? " done" : "");
+
+        const text = document.createElement("span");
+        text.textContent = task.text;
+        text.onclick = () => toggleTask(i);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const doneBtn = document.createElement("button");
+        doneBtn.textContent = "✔";
+        doneBtn.onclick = () => toggleTask(i);
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "🗑";
+        delBtn.className = "delete";
+        delBtn.onclick = () => removeTask(i);
+
+        actions.appendChild(doneBtn);
+        actions.appendChild(delBtn);
+
+        card.appendChild(text);
+        card.appendChild(actions);
+        container.appendChild(card);
+    });
+}
+
+function addTask() {
+    const text = input.value.trim();
+    if (!text) return;
+
+    tasks.push({ text, done: false });
+    input.value = "";
+    saveTasks();
+    render();
+}
+
+function toggleTask(index) {
+    tasks[index].done = !tasks[index].done;
+    saveTasks();
+    render();
+}
+
+function removeTask(index) {
+    tasks.splice(index, 1);
+    saveTasks();
+    render();
+}
+
+input.addEventListener("keydown", e => {
+    if (e.key === "Enter") addTask();
+});
+
+loadTasks();
+render();
+</script>
+
+
+
+</body></html>
